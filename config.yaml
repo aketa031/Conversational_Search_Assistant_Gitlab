@@ -1,0 +1,67 @@
+translator:
+  enforce_read_only: true
+  default_limit: 25
+  max_limit: 100
+  max_hops: 4
+  max_retries: 2
+  require_limit: true
+  require_labeled_patterns: true
+  require_parameterized_literals: false
+
+graph_schema:
+  description: "Approved read-only GitLab Handbook organizational & policy graph schema."
+  nodes:
+    Division:
+      description: "Top-level GitLab organizational division (e.g., Engineering, Product, Sales)."
+      properties: ["name", "slug", "description", "handbook_url"]
+    Department:
+      description: "Department within a Division (e.g., Development, Infrastructure, Security)."
+      properties: ["name", "slug", "description", "handbook_url"]
+    Team:
+      description: "Operational team within a Department."
+      properties: ["name", "slug", "description", "handbook_url"]
+    Role:
+      description: "Job role or function inside the organization."
+      properties: ["title", "name", "level", "description", "handbook_url"]
+    Policy:
+      description: "GitLab Handbook policy, guideline, or standard."
+      properties: ["title", "name", "category", "status", "summary", "handbook_url"]
+    Workflow:
+      description: "Operational workflow or approval process described in the Handbook."
+      properties: ["name", "title", "category", "summary", "handbook_url"]
+  relationships:
+    HAS_DEPARTMENT:
+      from: ["Division"]
+      to: ["Department"]
+      description: "Links a Division to its Departments."
+      properties: []
+    CONTAINS_TEAM:
+      from: ["Department"]
+      to: ["Team"]
+      description: "Links a Department to its Teams."
+      properties: []
+    HAS_ROLE:
+      from: ["Team", "Department"]
+      to: ["Role"]
+      description: "Links a Team or Department to its Roles."
+      properties: []
+    OWNS_POLICY:
+      from: ["Role", "Team", "Department"]
+      to: ["Policy"]
+      description: "Indicates ownership of a Policy."
+      properties: ["since"]
+    OWNS_WORKFLOW:
+      from: ["Role", "Team", "Department"]
+      to: ["Workflow"]
+      description: "Indicates ownership of a Workflow."
+      properties: ["since"]
+    REFERENCES:
+      from: ["Policy", "Workflow"]
+      to: ["Policy", "Workflow", "Role", "Team"]
+      description: "Cross-reference between policies, workflows, roles, or teams."
+      properties: []
+    REQUIRES_APPROVAL_FROM:
+      from: ["Policy", "Workflow"]
+      to: ["Role", "Policy"]
+      description: "Indicates an approval requirement from a Role or Policy."
+      properties: ["stage"]
